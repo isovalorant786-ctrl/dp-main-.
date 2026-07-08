@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MC Cloud Panel</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a1a; color: white; padding: 20px; }
+        .card { background: #2a2a2a; padding: 20px; border-radius: 8px; margin-bottom: 10px; }
+        input, button { padding: 10px; margin: 5px 0; width: 100%; border-radius: 4px; border: none; }
+        button { background: #4CAF50; color: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Minecraft Server Panel</h1>
+    
+    <div class="card">
+        <h3>Create Account</h3>
+        <input id="regUser" placeholder="Username">
+        <input id="regPass" type="password" placeholder="Password">
+        <button onclick="register()">Register</button>
+    </div>
+
+    <div class="card">
+        <h3>Deploy New Server</h3>
+        <input id="srvName" placeholder="Server Name">
+        <input id="srvRam" type="number" placeholder="RAM (GB)" value="2">
+        <button onclick="createServer()">Launch Server</button>
+    </div>
+
+    <div id="status"></div>
+
+    <script>
+        async function register() {
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: regUser.value, password: regPass.value})
+            });
+            alert("Account created!");
+        }
+
+        async function createServer() {
+            document.getElementById('status').innerText = "Deploying... please wait (Downloading MC image)";
+            const res = await fetch('/api/create-server', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({serverName: srvName.value, ram: srvRam.value})
+            });
+            const data = await res.json();
+            if(data.success) {
+                document.getElementById('status').innerHTML = `
+                    <div class="card" style="border: 2px solid #4CAF50">
+                        SUCCESS! <br>
+                        Your Server Port: <b>${data.port}</b><br>
+                        In Codespaces, use the URL provided in the 'Ports' tab.
+                    </div>`;
+            }
+        }
+    </script>
+</body>
+</html>
